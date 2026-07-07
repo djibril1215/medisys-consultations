@@ -8,11 +8,15 @@ const {
   cancelConsultation,
 } = require('../controllers/consultationController');
 const verifyToken = require('../middlewares/authMiddleware');
+const requireRole = require('../middlewares/requireRole');
 
-router.post('/', verifyToken, createConsultation);
+// Lecture : tous les roles authentifies de l'hopital
 router.get('/', verifyToken, getAllConsultations);
 router.get('/:id', verifyToken, getConsultationById);
-router.put('/:id', verifyToken, updateConsultation);
-router.patch('/:id/cancel', verifyToken, cancelConsultation);
+
+// Ecriture : reservee aux medecins
+router.post('/', verifyToken, requireRole(['medecin']), createConsultation);
+router.put('/:id', verifyToken, requireRole(['medecin']), updateConsultation);
+router.patch('/:id/cancel', verifyToken, requireRole(['medecin']), cancelConsultation);
 
 module.exports = router;
